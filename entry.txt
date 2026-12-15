@@ -1,0 +1,7 @@
+GOOGLE SHEETS: ledger rows missing from the bank, duplicates counted right. VLOOKUP/COUNTIF>0 calls both identical charges matched; this flags the excess copy.
+Paste in F2 (row 1=headers; A2:B=Ledger ID,Amount; D2:D=Bank IDs):
+=FILTER(A2:B,MAP(A2:A,SEQUENCE(ROWS(A2:A)),LAMBDA(id,n,AND(id<>"",COUNTIF(OFFSET($A$2,0,0,n),id)>COUNTIF($D$2:$D,id)))))
+Example Ledger: INV-1|50, INV-2|50, INV-2|50, INV-3|75. Bank: INV-1, INV-2, INV-4.
+Returns F2:G3: INV-2|50, INV-3|75 (2nd INV-2 lacks a 2nd bank match; bank-only INV-4 not shown).
+Use when: reconciling invoices/payments/charges vs a bank or processor export, not ticking rows by hand.
+Check: #N/A=all matched, not an error; keep F2:G below/right empty or spill=#REF!; one-way only: swap A/D ranges for bank-only rows; no notes below data (whole columns read, blank IDs skipped); keep ID formats consistent (text 001 vs number 1); same ID, different amounts: excess later row shows; over ~5,000 rows cap A2:A and D2:D at same end row or it slows.
